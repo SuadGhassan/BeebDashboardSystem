@@ -1,0 +1,60 @@
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <h2 class="mb-3">Create account</h2>
+        <div id="alert" class="alert d-none" role="alert"></div>
+
+        <form id="registerForm">
+            <div class="mb-3">
+                <label class="form-label" for="username">Username</label>
+                <input id="username" class="form-control" required minlength="3" maxlength="50" autocomplete="username" placeholder="e.g. ahmad" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="password">Password</label>
+                <input id="password" type="password" class="form-control" required minlength="4" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="gender">Gender</label>
+                <select id="gender" class="form-select" required>
+                    <option value="">Select...</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Register</button>
+        </form>
+
+        <p class="mt-3 mb-0 text-muted">
+            Already have an account?
+            <a asp-controller="Account" asp-action="Login">Login</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const payload = {
+        username: document.getElementById('username').value.trim(),
+        password: document.getElementById('password').value,
+        gender: document.getElementById('gender').value
+    };
+
+    const result = await apiRequest('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+    });
+
+    showAlert(result.ok ? 'Account created. Redirecting to login...' : getErrorMessage(result.data, 'Registration failed.'), result.ok);
+
+    if (result.ok) {
+        setTimeout(() => window.location.href = '/Account/Login', 800);
+    }
+});
+</script>
+}
